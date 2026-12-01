@@ -67,6 +67,8 @@ Here's an example of an authentication hash available in the callback by accessi
     "raw_info": {
       "advert_user_id": "100000000000000000000",
       "domain": "seznam.cz",
+      "email": "jan.sterba@seznam.cz",
+      "email_verified": true,
       "firstname": "Jan",
       "lastname": "Sterba",
       "message": "ok",

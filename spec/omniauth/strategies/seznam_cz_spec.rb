@@ -18,6 +18,7 @@ describe OmniAuth::Strategies::SeznamCz do
       allow(strategy).to receive(:request) do
         request
       end
+      allow(strategy).to receive(:callback_url).and_return('https://example.com/auth/seznam_cz/callback')
     end
   end
 
@@ -186,6 +187,33 @@ describe OmniAuth::Strategies::SeznamCz do
       expect(subject.token_params['scope']).to eq('bar')
       expect(subject.token_params['foo']).to eq('baz')
       expect(subject.token_params['bad']).to eq(nil)
+    end
+  end
+
+  describe '#info' do
+    let(:raw_info) { { 'firstname' => 'Jan', 'lastname' => 'Novak', 'username' => '', 'domain' => '' } }
+
+    before do
+      allow(subject).to receive(:raw_info) { raw_info }
+    end
+
+    it 'should use the verified email' do
+      raw_info.merge!('email' => 'jan.novak@seznam.cz', 'email_verified' => true)
+      expect(subject.info[:email]).to eq('jan.novak@seznam.cz')
+    end
+
+    it 'should not use an unverified email' do
+      raw_info.merge!('email' => 'jan.novak@example.com', 'email_verified' => false)
+      expect(subject.info[:email]).to eq(nil)
+    end
+
+    it 'should make the email from username and domain without a verified email' do
+      raw_info.merge!('username' => 'jan.novak', 'domain' => 'seznam.cz', 'email' => 'jan.novak@example.com')
+      expect(subject.info[:email]).to eq('jan.novak@seznam.cz')
+    end
+
+    it 'should have no email without one' do
+      expect(subject.info[:email]).to eq(nil)
     end
   end
 end

@@ -1,6 +1,14 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 2.0.1 - 2026-12-01
+
+### Fixed
+- `info.email` is the verified `email` from Seznam.cz. Seznam.cz can send an empty `username` and `domain`, which made the email `@`. Without a verified email it falls back to `username@domain`, and it is `nil` when both are missing.
+
+### Changed
+- The specs stub `callback_url`, which omniauth-oauth2 1.9 and later call from `authorize_params`.
+
 ## 2.0.0 - 2026-09-28
 
 ### Changed
