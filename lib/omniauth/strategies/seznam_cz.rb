@@ -40,7 +40,7 @@ module OmniAuth
       info do
         {
           name: "#{raw_info['firstname']} #{raw_info['lastname']}",
-          email: "#{raw_info['username']}@#{raw_info['domain']}",
+          email: email,
           firstname: raw_info['firstname'],
           lastname: raw_info['lastname'],
           contact_phone: raw_info['contact-phone'],
@@ -61,6 +61,20 @@ module OmniAuth
       end
 
       private
+
+      # Seznam.cz now sends the account's email, and username and domain can be empty.
+      # An unverified email is never used: an app may sign in the existing user it belongs to.
+      # Username and domain make up the account's own Seznam mailbox.
+      def email
+        return raw_info['email'] if email_verified?
+
+        mailbox = [raw_info['username'], raw_info['domain']]
+        mailbox.join('@') unless mailbox.any? { |part| part.to_s.empty? }
+      end
+
+      def email_verified?
+        raw_info['email_verified'] == true && !raw_info['email'].to_s.empty?
+      end
 
       def get_scope(params)
         raw_scope = params[:scope] || DEFAULT_SCOPE
